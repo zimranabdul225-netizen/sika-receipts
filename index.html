@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sika Receipts</title>
+<meta name="claude:search" content="A payment receipt maker for people who sell on WhatsApp. The seller enters customer, items and payment, sees a live receipt, then sends it on WhatsApp as an image or text. Keeps a searchable receipt history with balances owed. Looks like a pink carbon-copy receipt book with blue ink; also an invoice or sales receipt generator.">
+<meta name="description" content="Make and send payment receipts to your WhatsApp customers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6c3d0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6c3d0,#131a45);--ink:light-dark(#1b2768,#f3e6ee);--sheet:light-dark(#fff,#1e2860);--rule:light-dark(#8f9ac9,#6f7cc0);--red:light-dark(#c4162a,#ff8fa0);--btn:light-dark(#1b2768,#f6c3d0);--on:light-dark(#fff,#131a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em}h2{font-size:20px;font-weight:800}
+[hidden]{display:none!important}
+button,.btn{font:600 16px/1.2 Archivo,"Segoe UI",Arial,sans-serif;min-height:46px;padding:10px 18px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--btn);color:var(--on);border-color:var(--btn)}.bad{color:var(--red);border-color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600}
+input,select,textarea{display:block;width:100%;min-height:46px;font:400 16px/1.4 Archivo,Arial,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--rule);border-radius:0;padding:8px 2px}
+select option{background:var(--sheet);color:var(--ink)}::placeholder{color:var(--ink);opacity:.6}
+.wrap{max-width:1120px;margin:auto;padding:0 max(16px,3vw)}
+.sheet{background:var(--sheet);padding:clamp(18px,3vw,30px);border-radius:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.small{font-size:14px}.err{color:var(--red);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:14px 0 22px}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap}
+header strong{font-size:19px;font-weight:800}nav{display:flex;gap:4px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:6px;min-height:44px}nav a[aria-current]{background:var(--btn);color:var(--on)}
+#warn{background:var(--red);color:var(--sheet);padding:10px 16px;font-weight:600}
+</style>
+<p id="warn" role="alert" hidden></p>
+<header><div class="wrap"><strong>Sika Receipts</strong><nav aria-label="Main"><a href="#new">New</a><a href="#receipts">Receipts</a><a href="#shop">My shop</a></nav></div></header>
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start;margin-top:18px}
+fieldset{border:0;margin:0 0 26px;padding:0}legend{font-size:20px;font-weight:800;padding:0;margin-bottom:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 58px 96px 44px;gap:10px;align-items:end;margin-bottom:10px}.it button{padding:0;border:0;font-size:24px}
+details{margin-bottom:22px}summary{cursor:pointer;font-weight:600;padding:10px 0}details .two{margin-top:6px}
+#bar{position:sticky;bottom:0;background:var(--sheet);border-top:2px solid var(--ink);padding:12px 0 max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#sum{font-size:24px;font-weight:800;line-height:1.1;display:block}
+.pv{position:sticky;top:16px}.pic{display:block;width:100%;max-width:460px;height:auto;margin:10px auto 0;filter:drop-shadow(0 8px 14px #1b276840)}
+@media(max-width:560px){.it{grid-template-columns:70px minmax(0,1fr) 44px;border-bottom:1px solid var(--rule);padding-bottom:14px}.it label:first-child{grid-column:1/-1}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.pv{position:static}}
+</style>
+<main class="wrap">
+<style>.tip{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:2px solid var(--ink);border-radius:6px;padding:12px 16px;margin-bottom:18px}.tip p{flex:1 1 220px}</style>
+<div class="tip" id="inst" hidden><p><b>Install this app on your phone.</b> It gets its own icon and opens without internet.</p><span class="row"><button class="main" id="inst-go">Install app</button><button id="inst-no">Not now</button></span></div>
+<section id="v-new"><div class="tip" id="noshop" hidden><p>Add your shop name so it appears on your receipts.</p><a class="btn" href="#shop">Set up my shop</a></div><h1 id="newh">New receipt</h1>
+<div class="cols"><form id="f" class="sheet" novalidate autocomplete="off">
+<fieldset><legend>Customer</legend><div class="two"><label>Name<input id="name" list="people" maxlength="80"></label><label>WhatsApp number<input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="024 555 0100"></label></div></fieldset>
+<fieldset><legend>What they bought</legend><div id="items"></div><button type="button" id="add">Add another item</button></fieldset>
+<fieldset><legend>Payment</legend><div class="two"><label>Paid by<select id="method"></select></label><label>Amount received<input id="paid" inputmode="decimal" placeholder="Full amount"></label></div>
+<label style="margin-top:14px">Transaction ID (optional)<input id="ref" maxlength="60"></label><p class="small" style="margin-top:8px">Check that the money is in your own wallet or bank first. A customer's screenshot is not proof.</p></fieldset>
+<details id="more"><summary>Delivery, discount, date, note</summary><div class="two"><label>Delivery fee<input id="fee" inputmode="decimal" placeholder="0.00"></label><label>Discount<input id="disc" inputmode="decimal" placeholder="0.00"></label></div>
+<div class="two" style="margin-top:14px"><label>Date (blank means today)<input id="date" type="date"></label><label>Note<input id="note" maxlength="160" placeholder="Colour, size, delivery day"></label></div></details>
+<p id="ferr" class="err" role="alert"></p>
+<div id="bar"><span class="small">Total<b id="sum"></b></span><button class="main" id="go">Create receipt</button></div><button type="button" id="clear" style="margin-top:14px">Clear form</button>
+</form><div class="pv"><h2>What your customer gets</h2><img id="live" class="pic" alt="Live preview of the receipt"></div></div></section>
+<datalist id="people"></datalist><datalist id="goods"></datalist>
+
+<style>.acts{display:grid;gap:12px;align-content:start}.acts .main{min-height:56px;font-size:18px}#paylist{padding:0;margin:0;list-style:none}#paylist li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:8px 0}</style>
+<section id="v-one" hidden><h1 id="oneh"></h1><div class="cols"><img id="big" class="pic" style="margin-top:0"><div class="sheet acts">
+<button class="main" id="share">Send receipt image</button><a class="btn" id="wa" target="_blank" rel="noopener">Send as WhatsApp message</a><a class="btn" id="remind" target="_blank" rel="noopener">Remind customer about the balance</a><button id="save">Save image</button><button id="copy">Copy receipt text</button><p id="tip" class="small"></p>
+<h2>Payments</h2><ul id="paylist"></ul><button id="addpay"></button>
+<div class="row"><button id="edit">Edit</button><button id="again">Use as new</button><button id="void" class="bad">Cancel receipt</button></div></div></div></section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0;border-block:2px solid var(--ink)}.figs div{padding:12px 10px 12px 0;font-size:14px}.figs b{display:block;font-size:clamp(17px,4.4vw,30px);line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;margin-bottom:12px}
+#list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}#list b{overflow-wrap:anywhere}#list a>*:nth-child(even){text-align:right}.no{color:var(--red);font-weight:600}
+</style>
+<section id="v-list" hidden><h1>Receipts</h1><div class="figs" id="figs"></div><div class="tip" id="bak" hidden><p id="bakt"></p><button class="main" id="bak-go">Save a backup</button></div><div class="sheet"><div class="tools"><label>Search<input id="q" type="search" placeholder="Name or item"></label><label>Show<select id="show"><option value="">All</option><option value="owe">Balance owed</option><option value="paid">Paid</option><option value="void">Cancelled</option></select></label></div><div id="list"></div><button id="csv" style="margin-top:18px">Export sales for Excel</button></div></section>
+
+<section id="v-shop" hidden><h1>My shop</h1><div class="cols"><form id="s" class="sheet" novalidate>
+<p style="margin-bottom:18px">These details appear at the top of every receipt.</p>
+<label>Shop name<input id="s-name" maxlength="60" placeholder="Your shop name"></label><br><div class="two"><label>Your phone<input id="s-phone" type="tel" maxlength="30"></label><label>Location<input id="s-place" maxlength="80"></label></div><br>
+<div class="two"><label>Currency<select id="s-cur"></select></label><label>Country code<input id="s-cc" inputmode="numeric" maxlength="4"></label></div><br>
+<label>Message at the bottom<input id="s-foot" maxlength="140"></label><br><label>Logo (optional)<input id="s-logo" type="file" accept="image/*"></label><button type="button" id="nologo" style="margin-top:10px">Remove logo</button>
+<p class="small" id="saved" role="status" style="margin-top:14px">Changes save as you type.</p></form>
+<div class="sheet acts"><h2>Back up your receipts</h2><p>Receipts are kept on this phone only. Clearing the browser or losing the phone removes them, so save a backup every week.</p><button class="main" id="backup">Save a backup</button><label>Restore from a backup<input id="restore" type="file" accept=".json,application/json"></label><p id="bmsg" role="status" class="small"></p><h2>Get the app</h2><button id="inst2">Install app on this phone</button><a class="btn" id="tell" target="_blank" rel="noopener">Tell another seller on WhatsApp</a></div></div></section>
+</main>
+<style>dialog{border:0;border-radius:6px;background:var(--sheet);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0b1030aa}dialog label,dialog p{margin:12px 0}footer{height:48px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--btn);color:var(--on);padding:12px 18px;border-radius:6px;font-weight:600;max-width:90vw}</style>
+<dialog id="dp" aria-labelledby="dph"><h2 id="dph">Record a payment</h2><label>Amount received<input id="p-amt" inputmode="decimal"></label><label>Paid by<select id="p-m"></select></label><label>Transaction ID (optional)<input id="p-ref" maxlength="60"></label><p id="perr" class="err" role="alert"></p><div class="row"><button class="main" id="p-ok">Save payment</button><button data-x>Close</button></div></dialog>
+<dialog id="dc" aria-labelledby="dch"><h2 id="dch"></h2><p id="dct"></p><div class="row"><button class="main" id="c-ok"></button><button data-x id="c-no">Go back</button></div></dialog>
+<div id="toast" role="status" hidden></div><footer></footer>
+<script src="app.js"></script></body></html>
